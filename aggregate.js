@@ -89,8 +89,6 @@ function productKeyOf(adName) {
 
 // --- Meta Ads API history: [date, ad name, country, spend, purchases, link clicks] per row ---
 const agg = new Map();
-const debugOtherSpendByAdName = new Map(); // TEMP DEBUG: see which ad names fall into "Other"
-const DEBUG_WINDOW_START = '2026-11-16'; // matches the dashboard's default 30-day window
 for (const [iso, adName, country, spend, purchases, linkClicks] of JSON.parse(fs.readFileSync(metaHistoryPath, 'utf8'))) {
   const key = productKeyOf(adName);
   const friendly = keyToFriendly[key] || key;
@@ -100,16 +98,7 @@ for (const [iso, adName, country, spend, purchases, linkClicks] of JSON.parse(fs
   e[3] += spend;
   e[4] += purchases;
   e[5] += linkClicks;
-  if (key === 'Other' && iso >= DEBUG_WINDOW_START) {
-    debugOtherSpendByAdName.set(adName, (debugOtherSpendByAdName.get(adName) || 0) + spend);
-  }
 }
-// TEMP DEBUG: print ad names bucketed as "Other", sorted by spend desc.
-console.log('DEBUG Other ad names:', JSON.stringify(
-  Array.from(debugOtherSpendByAdName.entries())
-    .sort((a, b) => b[1] - a[1])
-    .map(([name, spend]) => [name, Math.round(spend * 100) / 100])
-));
 if (!agg.size) throw new Error('No rows in the Meta Ads API history.');
 
 const daily = Array.from(agg.values()).sort(function (a, b) {
